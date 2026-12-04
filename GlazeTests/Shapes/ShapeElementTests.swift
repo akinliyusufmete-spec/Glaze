@@ -7,17 +7,19 @@ final class ShapeElementTests: XCTestCase {
     private let blue = CGColor(srgbRed: 0, green: 0, blue: 1, alpha: 1)
     private let rect = CGRect(x: 20, y: 20, width: 60, height: 40)
 
-    private func render(_ element: any Element, size: Int = 100) -> (CGContext, UnsafeMutablePointer<UInt8>) {
+    /// The element drawn on a 100×100 bitmap. The context is returned (not just its memory) because the
+    /// context owns the pixels: they're freed when it goes away.
+    private func render(_ element: any Element, size: Int = 100) -> CGContext {
         let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: size * 4,
                             space: CGColorSpace(name: CGColorSpace.sRGB)!,
                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
         element.draw(in: ctx)
-        return (ctx, ctx.data!.assumingMemoryBound(to: UInt8.self))
+        return ctx
     }
 
-    private func alpha(_ data: UnsafeMutablePointer<UInt8>, _ x: Int, _ y: Int, size: Int = 100) -> UInt8 {
+    private func alpha(_ ctx: CGContext, _ x: Int, _ y: Int) -> UInt8 {
         // CGContext memory is top-down; our y is bottom-up.
-        data[((size - 1 - y) * size + x) * 4 + 3]
+        ctx.data!.assumingMemoryBound(to: UInt8.self)[((ctx.height - 1 - y) * ctx.width + x) * 4 + 3]
     }
 
     func testBoundsCoverTheStrokeWidth() {
@@ -57,16 +59,16 @@ final class ShapeElementTests: XCTestCase {
     }
 
     func testDrawsTheOutlineAndTheFill() {
-        let (_, data) = render(ShapeElement(kind: .rectangle, rect: rect, color: black, fill: blue, width: 4))
-        XCTAssertEqual(alpha(data, 50, 40), 255, "filled interior")
-        XCTAssertEqual(alpha(data, 20, 40), 255, "outline")
-        XCTAssertEqual(alpha(data, 5, 5), 0, "outside")
+        let ctx = render(ShapeElement(kind: .rectangle, rect: rect, color: black, fill: blue, width: 4))
+        XCTAssertEqual(alpha(ctx, 50, 40), 255, "filled interior")
+        XCTAssertEqual(alpha(ctx, 20, 40), 255, "outline")
+        XCTAssertEqual(alpha(ctx, 5, 5), 0, "outside")
     }
 
     func testHollowShapeLeavesTheInsideClear() {
-        let (_, data) = render(ShapeElement(kind: .ellipse, rect: rect, color: black, width: 3))
-        XCTAssertEqual(alpha(data, 50, 40), 0)
-        XCTAssertGreaterThan(alpha(data, 20, 40), 0)
+        let ctx = render(ShapeElement(kind: .ellipse, rect: rect, color: black, width: 3))
+        XCTAssertEqual(alpha(ctx, 50, 40), 0)
+        XCTAssertGreaterThan(alpha(ctx, 20, 40), 0)
     }
 }
 
