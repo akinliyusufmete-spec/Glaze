@@ -149,7 +149,9 @@ final class ToolSettingsExtrasTests: XCTestCase {
         XCTAssertEqual(ToolSettings.presetWidth(for: .highlighter), BrushPresets.highlighter.baseWidth)
         XCTAssertEqual(ToolSettings.presetWidth(for: .eraser), EraserTool.defaultDiameter)
         XCTAssertNil(ToolSettings.presetWidth(for: .laser), "the laser has no size")
-        XCTAssertNil(ToolSettings.presetWidth(for: .rectangle))
+        XCTAssertEqual(ToolSettings.presetWidth(for: .rectangle), 4, "shapes have an outline width")
+        XCTAssertEqual(ToolSettings.presetWidth(for: .arrow), 4)
+        XCTAssertNil(ToolSettings.presetWidth(for: .image))
     }
 
     func testEffectiveWidthPrefersTheUsersChoice() {

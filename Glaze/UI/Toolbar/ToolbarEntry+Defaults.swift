@@ -8,6 +8,8 @@ enum ToolbarActionID {
     static let sizeDown = "sizeDown"
     static let sizeUp = "sizeUp"
     static let notepad = "notepad"
+    static let fill = "toggleFill"
+    static let whiteboard = "whiteboard"
 }
 
 extension ToolbarEntry {
@@ -36,6 +38,22 @@ extension ToolbarEntry {
         ToolbarEntry(id: ToolID.laser.rawValue, title: "Laser pointer",
                      detail: "A red laser dot with a trail that fades when you stop moving. Nothing is saved.",
                      symbol: "cursorarrow.rays", fallbackSymbol: "scope", shortcutAction: "toolLaser"),
+        .separator("sep-shapes"),
+        ToolbarEntry(id: ToolID.rectangle.rawValue, title: "Rectangle", detail: "Drag out a rectangle. Shift makes a square, Option draws from the center.",
+                     symbol: "rectangle", fallbackSymbol: "square", shortcutAction: "toolRectangle"),
+        ToolbarEntry(id: ToolID.ellipse.rawValue, title: "Ellipse", detail: "Drag out an ellipse. Shift makes a circle, Option draws from the center.",
+                     symbol: "circle", shortcutAction: "toolEllipse"),
+        ToolbarEntry(id: ToolID.triangle.rawValue, title: "Triangle", detail: "Drag out a triangle.",
+                     symbol: "triangle", shortcutAction: "toolTriangle"),
+        ToolbarEntry(id: ToolID.star.rawValue, title: "Star", detail: "Drag out a five-point star.",
+                     symbol: "star", shortcutAction: "toolStar"),
+        ToolbarEntry(id: ToolID.line.rawValue, title: "Line", detail: "Drag a straight line. Shift snaps to 45°.",
+                     symbol: "line.diagonal", shortcutAction: "toolLine"),
+        ToolbarEntry(id: ToolID.arrow.rawValue, title: "Arrow", detail: "Drag an arrow. Style and heads are in Settings → Shapes.",
+                     symbol: "arrow.up.right", shortcutAction: "toolArrow"),
+        ToolbarEntry(id: ToolbarActionID.fill, kind: .action, title: "Fill shapes",
+                     detail: "Fill rectangles, ellipses, triangles and stars with the fill color.",
+                     symbol: "paintbucket", fallbackSymbol: "drop.fill", shortcutAction: "toggleFill"),
         .separator("sep-history"),
         ToolbarEntry(id: ToolbarActionID.undo, kind: .action, title: "Undo", detail: "Undo the last stroke on this display.",
                      symbol: "arrow.uturn.backward", shortcutAction: "undo"),
@@ -45,6 +63,9 @@ extension ToolbarEntry {
                      detail: "Clear the drawings on the display under the pointer. Undoable.",
                      symbol: "trash", shortcutAction: "clearDisplay"),
         .separator("sep-notepad"),
+        ToolbarEntry(id: ToolbarActionID.whiteboard, kind: .action, title: "Whiteboard",
+                     detail: "Cover the screen with a blank board to draw on. Choose its color and guides in Settings → Canvas.",
+                     symbol: "rectangle.inset.filled", fallbackSymbol: "square.fill", shortcutAction: "toggleWhiteboard"),
         ToolbarEntry(id: ToolbarActionID.notepad, kind: .action, title: "Notepad", detail: "Open or close the notepad.",
                      symbol: "note.text", fallbackSymbol: "square.and.pencil", shortcutAction: "toggleNotepad"),
     ]

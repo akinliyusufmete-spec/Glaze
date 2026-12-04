@@ -9,7 +9,11 @@ import SwiftUI
 final class AppEnvironment {
     let preferences = Preferences()
     let modeController = ModeController()
-    @ObservationIgnored let canvasStore = CanvasStore()
+    @ObservationIgnored let canvasStores = CanvasStoreRegistry()
+    /// The drawings for the Space on screen (or the one shared set when per-Space canvases are off).
+    var canvasStore: CanvasStore { canvasStores.activeStore }
+    /// Whether the whiteboard is switched on. It only shows while drawing.
+    private(set) var whiteboardOn = false
     @ObservationIgnored let toolSettings: ToolSettings
     @ObservationIgnored let toolRegistry: ToolRegistry
     let updateChecker = UpdateChecker(currentVersion: UpdateChecker.bundleVersion())
@@ -24,6 +28,8 @@ final class AppEnvironment {
     @ObservationIgnored private var colorPanelAnchor: ColorPanelAnchor = .toolbar
     @ObservationIgnored private var hints: HintCenter?
     @ObservationIgnored private var dock: DockCoordinator?
+    @ObservationIgnored private var toolbarState: ToolbarState?
+    @ObservationIgnored private var spaceTracker: SpaceTracker?
     @ObservationIgnored private var settingsWindow: SettingsWindowController?
     @ObservationIgnored private var welcomeWindow: SettingsWindowController?
     @ObservationIgnored private let launchTracker = LaunchTracker()
@@ -59,7 +65,7 @@ final class AppEnvironment {
 
     private func start() {
         guard overlays == nil else { return }
-        let overlays = OverlayManager(store: canvasStore, registry: toolRegistry)
+        let overlays = OverlayManager(store: canvasStores.activeStore, registry: toolRegistry)
         overlays.onEscape = { [weak self] in self?.modeController.exitToPointer() }
         let focusRestorer = FocusRestorer()
         let hud = HUDController(preferences: preferences)
@@ -129,6 +135,7 @@ final class AppEnvironment {
         self.colorPanel = colorPanel
         self.notepad = notepad
         self.dock = dock
+        self.toolbarState = toolbarState
         self.settingsWindow = SettingsWindowController(
             level: { [weak self] in self?.currentLevels.panel ?? .glazePanel },
             content: { [weak self] in
@@ -158,6 +165,10 @@ final class AppEnvironment {
             }
         )
         preferences.onChange = { [weak self] in self?.preferencesChanged() }
+        let tracker = SpaceTracker()
+        tracker.onChange = { [weak self] _ in self?.applySpaceMode() }
+        spaceTracker = tracker
+        applySpaceMode()
         applyWindowLevels()
         #if DEBUG
         debugCommands = DebugCommands(environment: self)
@@ -311,6 +322,8 @@ final class AppEnvironment {
         }
     }
 
+    func toggleShapeFill() { toolSettings.toggleFill() }
+
     func openSettings() { settingsWindow?.show() }
 
     func resetToolbarPosition() {
@@ -329,7 +342,36 @@ final class AppEnvironment {
 
     private func preferencesChanged() {
         applyWindowLevels()
+        applyBoard()
+        applySpaceMode()
         dock?.reconfigure()
+    }
+
+    // MARK: Whiteboard and Spaces
+
+    /// ⌥⌘B, the toolbar button or the menu. Turning the board on also starts drawing, since a board
+    /// you can't draw on is no use; it hides again when you go back to Pointer mode.
+    func toggleWhiteboard() {
+        whiteboardOn.toggle()
+        toolbarState?.isWhiteboardOn = whiteboardOn
+        if whiteboardOn, modeController.mode.tool == nil { modeController.select(tool: modeController.lastTool) }
+        applyBoard()
+    }
+
+    private func applyBoard() {
+        let style = BoardStyle(surface: preferences.boardSurface, pattern: preferences.boardPattern,
+                               opacity: preferences.boardOpacity)
+        overlays?.setBoard(whiteboardOn ? style : nil)
+    }
+
+    /// Chooses which set of drawings the overlays show: one per Space when that's on and macOS
+    /// lets us tell Spaces apart, otherwise the single shared set.
+    private func applySpaceMode() {
+        let key = preferences.perSpaceCanvases ? (SpaceTracker.currentSpaceID() ?? CanvasStoreRegistry.sharedKey)
+                                               : CanvasStoreRegistry.sharedKey
+        guard key != canvasStores.activeKey || overlays == nil else { return }
+        let store = canvasStores.activate(key: key)
+        overlays?.useStore(store)
     }
 
     private func makeToolbarActions() -> ToolbarActions {
@@ -351,6 +393,8 @@ final class AppEnvironment {
         case ToolbarActionID.sizeDown: stepBrushSize(up: false)
         case ToolbarActionID.sizeUp: stepBrushSize(up: true)
         case ToolbarActionID.notepad: toggleNotepad()
+        case ToolbarActionID.fill: toggleShapeFill()
+        case ToolbarActionID.whiteboard: toggleWhiteboard()
         default: break
         }
     }

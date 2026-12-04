@@ -16,6 +16,7 @@ final class ToolSettings {
         static let fill = "palette.fill"
         static let widths = "tool.widths"
         static let laserFade = "tool.laserFade"
+        static let shapes = "tool.shapes"
     }
 
     /// The color strokes are drawn with. Always the selected slot's color.
@@ -28,6 +29,8 @@ final class ToolSettings {
 
     /// Seconds the laser pointer's trail takes to fade once the pointer stops.
     private(set) var laserFadeDuration: TimeInterval
+    /// Fill, corner and arrow choices for the shape and arrow tools.
+    private(set) var shapeOptions: ShapeOptions
 
     static let laserFadeRange: ClosedRange<Double> = 0.2...3
 
@@ -42,6 +45,7 @@ final class ToolSettings {
         widths = Dictionary(uniqueKeysWithValues: stored.compactMap { key, value in
             ToolID(rawValue: key).map { ($0, CGFloat(value)) }
         })
+        shapeOptions = Self.load(ShapeOptions.self, Key.shapes, from: defaults) ?? ShapeOptions()
         laserFadeDuration = Self.laserFadeRange.clamp(
             Self.load(Double.self, Key.laserFade, from: defaults) ?? BrushPresets.laser.fadeDuration ?? 0.8)
     }
@@ -79,6 +83,18 @@ final class ToolSettings {
         save(recents, Key.recents)
     }
 
+    func setShapeOptions(_ options: ShapeOptions) {
+        shapeOptions = options
+        save(options, Key.shapes)
+    }
+
+    /// The Fill button and its shortcut.
+    func toggleFill() {
+        var options = shapeOptions
+        options.filled.toggle()
+        setShapeOptions(options)
+    }
+
     func setLaserFadeDuration(_ seconds: TimeInterval) {
         laserFadeDuration = Self.laserFadeRange.clamp(seconds)
         save(laserFadeDuration, Key.laserFade)
@@ -88,10 +104,14 @@ final class ToolSettings {
 
     func width(for tool: ToolID) -> CGFloat? { widths[tool] }
 
+    /// Tools that draw an outline whose thickness the size slider sets.
+    static let shapeTools: Set<ToolID> = [.rectangle, .ellipse, .triangle, .star, .line, .arrow]
+
     /// The width a tool has before the user changes it: the brush preset's, or the eraser's diameter.
     /// `nil` for tools with no size (the laser, shapes yet to come).
     static func presetWidth(for tool: ToolID) -> CGFloat? {
         if tool == .eraser { return EraserTool.defaultDiameter }
+        if shapeTools.contains(tool) { return 4 }
         guard let style = BrushPresets.preset(for: tool), !style.isTransient else { return nil }
         return style.baseWidth
     }
