@@ -3,7 +3,8 @@ import QuartzCore
 /// Paints the whiteboard: a flat color with optional dots, rules or a grid. It sits below the
 /// committed drawings, so strokes are drawn on top of it.
 final class BoardLayer: CALayer {
-    private var style = BoardStyle()
+    // Not called `style`: CALayer already has a property of that name.
+    private var board = BoardStyle()
 
     override init() {
         super.init()
@@ -19,29 +20,29 @@ final class BoardLayer: CALayer {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
     /// Shows the board in `style`, or hides it for `nil`.
-    func apply(_ style: BoardStyle?) {
-        guard let style else {
+    func apply(_ newStyle: BoardStyle?) {
+        guard let newStyle else {
             isHidden = true
             return
         }
-        self.style = style
+        board = newStyle
         isHidden = false
         setNeedsDisplay()
     }
 
     override func draw(in context: CGContext) {
         let size = bounds.size
-        context.setFillColor(style.background.cgColor)
+        context.setFillColor(board.background.cgColor)
         context.fill(bounds)
 
-        guard style.pattern != .none else { return }
-        context.setStrokeColor(style.patternColor.cgColor)
-        context.setFillColor(style.patternColor.cgColor)
+        guard board.pattern != .none else { return }
+        context.setStrokeColor(board.patternColor.cgColor)
+        context.setFillColor(board.patternColor.cgColor)
         context.setLineWidth(1)
         let xs = BoardStyle.marks(length: size.width)
         let ys = BoardStyle.marks(length: size.height)
 
-        switch style.pattern {
+        switch board.pattern {
         case .none:
             break
         case .dots:
