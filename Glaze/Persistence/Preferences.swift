@@ -22,6 +22,10 @@ final class Preferences {
         static let hintsEnabled = "hintsEnabled"
         static let hintDelay = "hintDelay"
         static let hasSeenWelcome = "hasSeenWelcome"
+        static let boardSurface = "boardSurface"
+        static let boardPattern = "boardPattern"
+        static let boardOpacity = "boardOpacity"
+        static let perSpaceCanvases = "perSpaceCanvases"
     }
 
     static let autoHideRange: ClosedRange<Double> = 0.5...6
@@ -83,6 +87,24 @@ final class Preferences {
         didSet { save(hintDelay, Key.hintDelay) }
     }
 
+    var boardSurface: BoardSurface {
+        didSet { save(boardSurface.rawValue, Key.boardSurface) }
+    }
+
+    var boardPattern: BoardPattern {
+        didSet { save(boardPattern.rawValue, Key.boardPattern) }
+    }
+
+    /// 1 = a solid board; lower lets the screen show through.
+    var boardOpacity: Double {
+        didSet { save(boardOpacity, Key.boardOpacity) }
+    }
+
+    /// Keep separate drawings for each Space (desktop) instead of one set everywhere.
+    var perSpaceCanvases: Bool {
+        didSet { save(perSpaceCanvases, Key.perSpaceCanvases) }
+    }
+
     /// Whether the first-run welcome window has been shown.
     var hasSeenWelcome: Bool {
         didSet { save(hasSeenWelcome, Key.hasSeenWelcome) }
@@ -99,6 +121,8 @@ final class Preferences {
             Key.animationStyle: AnimationStyle.slideFade.rawValue,
             Key.animationDuration: 0.22,
             Key.hintsEnabled: true, Key.hintDelay: 0.45, Key.hasSeenWelcome: false,
+            Key.boardSurface: BoardSurface.white.rawValue, Key.boardPattern: BoardPattern.none.rawValue,
+            Key.boardOpacity: 1.0, Key.perSpaceCanvases: false,
         ])
         showModeHUD = defaults.bool(forKey: Key.showModeHUD)
         showToolbar = defaults.bool(forKey: Key.showToolbar)
@@ -112,6 +136,10 @@ final class Preferences {
         hintsEnabled = defaults.bool(forKey: Key.hintsEnabled)
         hintDelay = Self.hintDelayRange.clamp(defaults.double(forKey: Key.hintDelay))
         hasSeenWelcome = defaults.bool(forKey: Key.hasSeenWelcome)
+        boardSurface = defaults.string(forKey: Key.boardSurface).flatMap(BoardSurface.init) ?? .white
+        boardPattern = defaults.string(forKey: Key.boardPattern).flatMap(BoardPattern.init) ?? .none
+        boardOpacity = BoardStyle.opacityRange.clamp(defaults.double(forKey: Key.boardOpacity))
+        perSpaceCanvases = defaults.bool(forKey: Key.perSpaceCanvases)
     }
 
     private func save(_ value: Any, _ key: String) {

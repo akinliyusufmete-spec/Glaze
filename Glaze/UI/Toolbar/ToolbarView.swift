@@ -25,7 +25,7 @@ struct ToolbarView: View {
                         actions.selectTool(entry.id)
                     }
                 case .action:
-                    ToolbarButton(entry: entry, isSelected: false,
+                    ToolbarButton(entry: entry, isSelected: isOn(entry),
                                   isEnabled: !state.disabledActionIDs.contains(entry.id)) {
                         actions.perform(entry.id)
                     }
@@ -42,6 +42,15 @@ struct ToolbarView: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.primary.opacity(0.12)))
         .fixedSize()
+    }
+
+    /// Toggle-style action buttons light up while their option is on.
+    private func isOn(_ entry: ToolbarEntry) -> Bool {
+        switch entry.id {
+        case ToolbarActionID.fill: settings.shapeOptions.filled
+        case ToolbarActionID.whiteboard: state.isWhiteboardOn
+        default: false
+        }
     }
 
     private var dragHandle: some View {

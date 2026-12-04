@@ -6,7 +6,8 @@ import AppKit
 @MainActor
 final class OverlayManager: ModeSink {
     private(set) var windows: [CGDirectDisplayID: OverlayWindow] = [:]
-    private let store: CanvasStore
+    private var store: CanvasStore
+    private var boardStyle: BoardStyle?
     private let registry: ToolRegistry
     private var currentMode: AppMode = .pointer
     private var currentTool: ToolID = .pen
@@ -34,6 +35,25 @@ final class OverlayManager: ModeSink {
         }
     }
 
+    /// Shows `style` as a whiteboard under the drawings while drawing, or removes it for `nil`.
+    func setBoard(_ style: BoardStyle?) {
+        boardStyle = style
+        applyBoard()
+    }
+
+    private func applyBoard() {
+        let visible = currentMode.capturesInput ? boardStyle : nil
+        for window in windows.values { window.canvas.board = visible }
+    }
+
+    /// Switches every display to `newStore` (another Space's drawings).
+    func useStore(_ newStore: CanvasStore) {
+        guard newStore !== store else { return }
+        store = newStore
+        newStore.onChange = { [weak self] id in self?.windows[id]?.canvas.canvasDidChange() }
+        for window in windows.values { window.canvas.store = newStore }
+    }
+
     /// Moves every overlay (and any created later) to `level`. See `WindowLevels`.
     func setLevel(_ level: NSWindow.Level) {
         self.level = level
@@ -47,6 +67,7 @@ final class OverlayManager: ModeSink {
             window.canvas.toolID = currentTool
             window.setCapturing(mode.capturesInput)
         }
+        applyBoard()
     }
 
     static func displayID(of screen: NSScreen) -> CGDirectDisplayID? {
@@ -77,6 +98,7 @@ final class OverlayManager: ModeSink {
                 window.level = level
                 window.canvas.toolID = currentTool
                 window.setCapturing(currentMode.capturesInput)
+                window.canvas.board = currentMode.capturesInput ? boardStyle : nil
                 windows[id] = window
                 window.orderFrontRegardless()
             }

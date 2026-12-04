@@ -126,9 +126,9 @@ final class ToolTests: XCTestCase {
         let registry = ToolRegistry()
         XCTAssertTrue(registry.isImplemented(.pen))
         XCTAssertTrue(registry.isImplemented(.eraser))
-        XCTAssertFalse(registry.isImplemented(.rectangle))
+        XCTAssertFalse(registry.isImplemented(.image))
         XCTAssertTrue(registry.makeTool(.eraser) is EraserTool)
-        XCTAssertEqual(registry.makeTool(.rectangle).id, .pen)
+        XCTAssertEqual(registry.makeTool(.image).id, .pen)
     }
 
     func testRegistryRegistersEveryBrushAndTheLaser() {
@@ -143,9 +143,9 @@ final class ToolTests: XCTestCase {
 
     func testRegistryRegisterOverridesFallback() {
         let registry = ToolRegistry()
-        registry.register(.rectangle) { EraserTool() }
-        XCTAssertTrue(registry.isImplemented(.rectangle))
-        XCTAssertTrue(registry.makeTool(.rectangle) is EraserTool)
+        registry.register(.image) { EraserTool() }
+        XCTAssertTrue(registry.isImplemented(.image))
+        XCTAssertTrue(registry.makeTool(.image) is EraserTool)
     }
 
     // MARK: Brush presets

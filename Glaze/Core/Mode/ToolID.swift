@@ -7,6 +7,7 @@ import Foundation
 enum ToolID: String, CaseIterable, Hashable, Codable, Sendable {
     case pen, marker, highlighter, pencil, calligraphy, neon, dashed, eraser
     case rectangle, ellipse, arrow, line, image, laser
+    case triangle, star
 
     var displayName: String { rawValue.capitalized }
 }

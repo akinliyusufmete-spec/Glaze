@@ -14,6 +14,7 @@ struct ToolbarActions {
 final class ToolbarState {
     var selectedToolID: String?
     var isColorPanelVisible = false
+    var isWhiteboardOn = false
     var disabledActionIDs: Set<String> = []
 
     init(selectedToolID: String? = nil) {

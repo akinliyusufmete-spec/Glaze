@@ -38,10 +38,25 @@ final class CanvasView: NSView, ToolContext {
         }
     }
 
-    private let store: CanvasStore
+    /// Which canvases this view shows. Replaced when the active Space changes.
+    var store: CanvasStore {
+        didSet {
+            guard store !== oldValue else { return }
+            endGesture()
+            canvasDidChange()
+        }
+    }
     private let registry: ToolRegistry
     private(set) var tool: any Tool
     // Internal rather than private so CanvasView+Debug can drive them.
+    /// The whiteboard under the drawings; `nil` hides it.
+    var board: BoardStyle? {
+        didSet {
+            guard board != oldValue else { return }
+            boardLayer.apply(board)
+        }
+    }
+    private let boardLayer = BoardLayer()
     let committed = CommittedLayer()
     let live = LiveLayer()
 
@@ -59,6 +74,7 @@ final class CanvasView: NSView, ToolContext {
         wantsLayer = true
         layer?.backgroundColor = .clear
         layerContentsRedrawPolicy = .onSetNeedsDisplay
+        layer?.addSublayer(boardLayer)
         layer?.addSublayer(committed.layer)
         layer?.addSublayer(live.layer)
     }
@@ -115,6 +131,8 @@ final class CanvasView: NSView, ToolContext {
         let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2
         CATransaction.begin()
         CATransaction.setDisableActions(true)
+        boardLayer.frame = bounds
+        boardLayer.contentsScale = scale
         committed.layer.frame = bounds
         live.layer.frame = bounds
         live.layer.contentsScale = scale

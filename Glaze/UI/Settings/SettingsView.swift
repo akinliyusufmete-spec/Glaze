@@ -18,6 +18,10 @@ struct SettingsView: View {
                 .tabItem { Label("Toolbar", systemImage: "dock.rectangle") }
             AnimationSettingsView(preferences: preferences, preview: previewAnimation)
                 .tabItem { Label("Animation", systemImage: "wand.and.rays") }
+            CanvasSettingsView(preferences: preferences)
+                .tabItem { Label("Canvas", systemImage: "rectangle.on.rectangle") }
+            ShapesSettingsView(toolSettings: toolSettings)
+                .tabItem { Label("Shapes", systemImage: "square.on.circle") }
             ShortcutsSettingsView()
                 .tabItem { Label("Shortcuts", systemImage: "keyboard") }
         }
