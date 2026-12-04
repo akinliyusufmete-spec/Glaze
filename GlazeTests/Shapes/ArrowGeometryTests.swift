@@ -36,10 +36,11 @@ final class ArrowGeometryTests: XCTestCase {
     }
 
     func testCurvedArrowBowsToTheChosenSide() {
+        // The control point sits 25 off the line; a quadratic curve only reaches half of that.
         let up = ArrowGeometry.layout(style: .curved, from: .zero, to: CGPoint(x: 100, y: 0), bend: 1)
-        XCTAssertEqual(up.shaft.boundingBoxOfPath.maxY, 25, accuracy: 1e-9)
+        XCTAssertEqual(up.shaft.boundingBoxOfPath.maxY, 12.5, accuracy: 1e-6)
         let down = ArrowGeometry.layout(style: .curved, from: .zero, to: CGPoint(x: 100, y: 0), bend: -1)
-        XCTAssertEqual(down.shaft.boundingBoxOfPath.minY, -25, accuracy: 1e-9)
+        XCTAssertEqual(down.shaft.boundingBoxOfPath.minY, -12.5, accuracy: 1e-6)
         XCTAssertGreaterThan(up.endDirection.dx, 0)
         XCTAssertLessThan(up.endDirection.dy, 0, "it comes down into the end point")
     }
