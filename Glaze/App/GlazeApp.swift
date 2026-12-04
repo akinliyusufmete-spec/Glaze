@@ -40,6 +40,8 @@ private struct MenuContent: View {
         Divider()
         updateItems
         Divider()
+        Button("Welcome Guide…") { environment.showWelcome() }
+        Button("Copy Diagnostics") { environment.copyDiagnostics() }
         Button("Settings…") { environment.openSettings() }
             .keyboardShortcut(",")
         Button("Quit Glaze") { NSApp.terminate(nil) }

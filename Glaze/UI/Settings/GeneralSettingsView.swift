@@ -3,6 +3,9 @@ import SwiftUI
 struct GeneralSettingsView: View {
     @Bindable var preferences: Preferences
     let toolSettings: ToolSettings
+    var copyDiagnostics: () -> Void = {}
+    var showCrashReports: () -> Void = {}
+    var showWelcome: () -> Void = {}
 
     var body: some View {
         Form {
@@ -26,6 +29,16 @@ struct GeneralSettingsView: View {
                 Toggle("Show the mode pill when switching between Pointer and Draw", isOn: $preferences.showModeHUD)
                 Toggle("Draw over full-screen games (experimental)", isOn: $preferences.drawOverFullScreenGames)
                 Text("Raises Glaze above games that take over the display. Glaze can then cover system alerts, so leave it off unless a game hides your drawings.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
+            Section("Help") {
+                Button("Show the welcome guide", action: showWelcome)
+                HStack {
+                    Button("Copy diagnostics", action: copyDiagnostics)
+                    Button("Show crash reports in Finder", action: showCrashReports)
+                }
+                Text("Diagnostics list your version, settings and recent log lines for a bug report. They never include your notes or drawings.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 

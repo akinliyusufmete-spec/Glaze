@@ -5,10 +5,14 @@ struct SettingsView: View {
     let toolSettings: ToolSettings
     var resetToolbarPosition: () -> Void = {}
     var previewAnimation: () -> Void = {}
+    var copyDiagnostics: () -> Void = {}
+    var showCrashReports: () -> Void = {}
+    var showWelcome: () -> Void = {}
 
     var body: some View {
         TabView {
-            GeneralSettingsView(preferences: preferences, toolSettings: toolSettings)
+            GeneralSettingsView(preferences: preferences, toolSettings: toolSettings, copyDiagnostics: copyDiagnostics,
+                                showCrashReports: showCrashReports, showWelcome: showWelcome)
                 .tabItem { Label("General", systemImage: "gearshape") }
             ToolbarSettingsView(preferences: preferences, resetPosition: resetToolbarPosition)
                 .tabItem { Label("Toolbar", systemImage: "dock.rectangle") }

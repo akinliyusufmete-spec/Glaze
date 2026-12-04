@@ -8,8 +8,13 @@ final class SettingsWindowController {
     private var window: NSWindow?
     private let makeContent: () -> AnyView
     private let level: () -> NSWindow.Level
+    private let title: String
+    private let contentSize: NSSize
 
-    init(level: @escaping () -> NSWindow.Level, content: @escaping () -> AnyView) {
+    init(title: String = "Glaze Settings", size: NSSize = NSSize(width: 620, height: 560),
+         level: @escaping () -> NSWindow.Level, content: @escaping () -> AnyView) {
+        self.title = title
+        self.contentSize = size
         self.level = level
         self.makeContent = content
     }
@@ -18,10 +23,10 @@ final class SettingsWindowController {
         if window == nil {
             let host = NSHostingController(rootView: makeContent())
             let window = NSWindow(contentViewController: host)
-            window.title = "Glaze Settings"
+            window.title = title
             window.styleMask = [.titled, .closable, .miniaturizable]
             window.isReleasedWhenClosed = false
-            window.setContentSize(NSSize(width: 620, height: 560))
+            window.setContentSize(contentSize)
             window.center()
             self.window = window
         }
@@ -29,6 +34,8 @@ final class SettingsWindowController {
         NSApp.activate()
         window?.makeKeyAndOrderFront(nil)
     }
+
+    func close() { window?.close() }
 
     func setLevel(_ level: NSWindow.Level) { window?.level = level }
 }
