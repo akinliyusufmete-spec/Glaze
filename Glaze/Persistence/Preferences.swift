@@ -21,6 +21,7 @@ final class Preferences {
         static let animationDuration = "animationDuration"
         static let hintsEnabled = "hintsEnabled"
         static let hintDelay = "hintDelay"
+        static let hasSeenWelcome = "hasSeenWelcome"
     }
 
     static let autoHideRange: ClosedRange<Double> = 0.5...6
@@ -82,6 +83,11 @@ final class Preferences {
         didSet { save(hintDelay, Key.hintDelay) }
     }
 
+    /// Whether the first-run welcome window has been shown.
+    var hasSeenWelcome: Bool {
+        didSet { save(hasSeenWelcome, Key.hasSeenWelcome) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
@@ -92,7 +98,7 @@ final class Preferences {
             Key.autoHideDelay: 2.0,
             Key.animationStyle: AnimationStyle.slideFade.rawValue,
             Key.animationDuration: 0.22,
-            Key.hintsEnabled: true, Key.hintDelay: 0.45,
+            Key.hintsEnabled: true, Key.hintDelay: 0.45, Key.hasSeenWelcome: false,
         ])
         showModeHUD = defaults.bool(forKey: Key.showModeHUD)
         showToolbar = defaults.bool(forKey: Key.showToolbar)
@@ -105,6 +111,7 @@ final class Preferences {
         animationDuration = Self.animationDurationRange.clamp(defaults.double(forKey: Key.animationDuration))
         hintsEnabled = defaults.bool(forKey: Key.hintsEnabled)
         hintDelay = Self.hintDelayRange.clamp(defaults.double(forKey: Key.hintDelay))
+        hasSeenWelcome = defaults.bool(forKey: Key.hasSeenWelcome)
     }
 
     private func save(_ value: Any, _ key: String) {

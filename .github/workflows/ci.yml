@@ -33,6 +33,26 @@ jobs:
             -resultBundlePath build/Tests.xcresult \
             2>&1 | tee build/xcodebuild.log | tail -n 40
 
+      # The unit tests keep the app inert, so they can never catch a crash at launch. This step
+      # starts the real app and checks it is still running and logged its ready line.
+      - name: Launch smoke test
+        run: |
+          set -o pipefail
+          xcodebuild build -project Glaze.xcodeproj -scheme Glaze -configuration Debug \
+            -derivedDataPath build/smoke -quiet 2>&1 | tail -n 20
+          APP="build/smoke/Build/Products/Debug/Glaze.app/Contents/MacOS/Glaze"
+          "$APP" > build/smoke.log 2>&1 &
+          PID=$!
+          sleep 10
+          if ! kill -0 "$PID" 2>/dev/null; then
+            echo "::error::Glaze exited during launch"; cat build/smoke.log; exit 1
+          fi
+          kill "$PID" || true
+          if ! grep -q "GLAZE-READY" build/smoke.log; then
+            echo "::error::Glaze never logged GLAZE-READY"; cat build/smoke.log; exit 1
+          fi
+          grep "GLAZE-" build/smoke.log | head -n 10
+
       - name: Surface errors as annotations
         if: failure()
         run: |
@@ -44,4 +64,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build-logs
-          path: build/xcodebuild.log
+          path: |
+            build/xcodebuild.log
+            build/smoke.log

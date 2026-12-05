@@ -25,6 +25,10 @@ final class AppEnvironment {
     @ObservationIgnored private var hints: HintCenter?
     @ObservationIgnored private var dock: DockCoordinator?
     @ObservationIgnored private var settingsWindow: SettingsWindowController?
+    @ObservationIgnored private var welcomeWindow: SettingsWindowController?
+    @ObservationIgnored private let launchTracker = LaunchTracker()
+    @ObservationIgnored private var previousSessionEndedUnexpectedly = false
+    @ObservationIgnored private var terminateObserver: NSObjectProtocol?
     @ObservationIgnored private var focusRestorer: FocusRestorer?
     @ObservationIgnored private var launchObserver: NSObjectProtocol?
     #if DEBUG
@@ -132,7 +136,24 @@ final class AppEnvironment {
                 return AnyView(SettingsView(
                     preferences: self.preferences, toolSettings: self.toolSettings,
                     resetToolbarPosition: { [weak self] in self?.resetToolbarPosition() },
-                    previewAnimation: { [weak self] in self?.dock?.preview() }
+                    previewAnimation: { [weak self] in self?.dock?.preview() },
+                    copyDiagnostics: { [weak self] in self?.copyDiagnostics() },
+                    showCrashReports: { [weak self] in self?.showCrashReports() },
+                    showWelcome: { [weak self] in self?.showWelcome() }
+                ))
+            }
+        )
+        self.welcomeWindow = SettingsWindowController(
+            title: "Welcome to Glaze", size: NSSize(width: 480, height: 440),
+            level: { [weak self] in self?.currentLevels.panel ?? .glazePanel },
+            content: { [weak self] in
+                AnyView(WelcomeView(
+                    startDrawing: { [weak self] in
+                        self?.welcomeWindow?.close()
+                        self?.modeController.select(tool: .pen)
+                    },
+                    openSettings: { [weak self] in self?.openSettings() },
+                    close: { [weak self] in self?.welcomeWindow?.close() }
                 ))
             }
         )
@@ -144,6 +165,44 @@ final class AppEnvironment {
         if preferences.automaticUpdateChecks {
             Task { await updateChecker.checkIfDue() }
         }
+
+        // Launch bookkeeping. The GLAZE-READY line is what the CI smoke test waits for.
+        previousSessionEndedUnexpectedly = launchTracker.beginSession()
+        terminateObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.launchTracker.endSession() }
+        }
+        let info = Bundle.main.infoDictionary ?? [:]
+        let ready = "GLAZE-READY version=\(info["CFBundleShortVersionString"] as? String ?? "?")"
+            + " build=\(info["CFBundleVersion"] as? String ?? "?") displays=\(NSScreen.screens.count)"
+            + " macOS=\(ProcessInfo.processInfo.operatingSystemVersionString)"
+            + " previousSessionEndedUnexpectedly=\(previousSessionEndedUnexpectedly) (press ⌥⌘D to draw)"
+        NSLog("%@", ready)
+
+        // First launch: show the guide once the app has finished starting.
+        if !preferences.hasSeenWelcome {
+            preferences.hasSeenWelcome = true
+            DispatchQueue.main.async { [weak self] in
+                MainActor.assumeIsolated { self?.showWelcome() }
+            }
+        }
+    }
+
+    // MARK: Help
+
+    func showWelcome() { welcomeWindow?.show() }
+
+    /// Copies a plain-text report of versions, settings and recent log lines to the clipboard.
+    func copyDiagnostics() {
+        let report = DiagnosticsCollector.collect(self, previousSessionEndedUnexpectedly: previousSessionEndedUnexpectedly)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(report.text, forType: .string)
+        hints?.flash("Diagnostics copied to the clipboard")
+    }
+
+    func showCrashReports() {
+        NSWorkspace.shared.open(DiagnosticsCollector.crashReportsFolder)
     }
 
     // DECISION: undo, redo and clear act on the display under the pointer —

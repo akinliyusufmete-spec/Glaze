@@ -43,6 +43,23 @@ final class HintCenter {
         DispatchQueue.main.asyncAfter(deadline: .now() + preferences.hintDelay, execute: work)
     }
 
+    /// A short confirmation near the top of the screen ("Diagnostics copied"), shown even with hints off.
+    func flash(_ message: String, seconds: TimeInterval = 2) {
+        cancel()
+        host.rootView = AnyView(HintBubble(hint: Hint(title: message)))
+        let size = host.fittingSize
+        let screen = NSScreen.main?.visibleFrame ?? CGRect(origin: .zero, size: size)
+        panel.setFrame(CGRect(x: screen.midX - size.width / 2, y: screen.maxY - size.height - 24,
+                              width: size.width, height: size.height), display: true)
+        panel.orderFrontRegardless()
+        shown = true
+        let work = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated { self?.cancel() }
+        }
+        pending = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
+    }
+
     /// Hides the hint and cancels one that hasn't appeared yet.
     func cancel() {
         pending?.cancel()
