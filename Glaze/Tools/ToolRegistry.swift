@@ -25,6 +25,11 @@ final class ToolRegistry {
         }
         register(.eraser) { EraserTool(settings: settings) }
         register(.laser) { LaserTool(settings: settings) }
+        for id in [ToolID.rectangle, .ellipse, .triangle, .star, .line] {
+            guard let kind = ShapeTool.kind(for: id) else { continue }
+            register(id) { ShapeTool(id: id, kind: kind, settings: settings) }
+        }
+        register(.arrow) { ArrowTool(settings: settings) }
     }
 
     func register(_ id: ToolID, factory: @escaping Factory) {

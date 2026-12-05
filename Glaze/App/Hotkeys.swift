@@ -6,6 +6,7 @@ extension KeyboardShortcuts.Name {
     static let toggleDraw = Self("toggleDraw", default: .init(.d, modifiers: [.option, .command]))
     /// ⌥⌘L — laser pointer on/off. ⌥⌘T — toolbar. ⌥⌘C — color panel.
     static let toggleLaser = Self("toggleLaser", default: .init(.l, modifiers: [.option, .command]))
+    static let toggleWhiteboard = Self("toggleWhiteboard", default: .init(.b, modifiers: [.option, .command]))
     static let toggleToolbar = Self("toggleToolbar", default: .init(.t, modifiers: [.option, .command]))
     static let toggleColorPanel = Self("toggleColorPanel", default: .init(.c, modifiers: [.option, .command]))
     /// ⌥⌘N — open or close the notepad. Global, and independent of Draw mode.
@@ -24,6 +25,13 @@ extension KeyboardShortcuts.Name {
     static let toolHighlighter = Self("toolHighlighter", default: .init(.h))
     static let toolEraser = Self("toolEraser", default: .init(.e))
     static let toolLaser = Self("toolLaser", default: .init(.x))
+    static let toolRectangle = Self("toolRectangle", default: .init(.r))
+    static let toolEllipse = Self("toolEllipse", default: .init(.o))
+    static let toolArrow = Self("toolArrow", default: .init(.a))
+    static let toolLine = Self("toolLine", default: .init(.l))
+    static let toggleFill = Self("toggleFill", default: .init(.f))
+    static let toolTriangle = Self("toolTriangle")
+    static let toolStar = Self("toolStar")
     /// No default key: these tools are one click away in the toolbar; bind a key in Settings if wanted.
     static let toolPencil = Self("toolPencil")
     static let toolCalligraphy = Self("toolCalligraphy")
@@ -73,6 +81,7 @@ final class Hotkeys: ModeSink {
         on(.toggleNotepad) { $0.environment?.toggleNotepad() }
         on(.toggleLaser) { $0.environment?.toggleLaser() }
         on(.toggleToolbar) { $0.environment?.toggleToolbar() }
+        on(.toggleWhiteboard) { $0.environment?.toggleWhiteboard() }
         on(.toggleColorPanel) { $0.environment?.toggleColorPanel() }
         on(.clearDisplay) { $0.environment?.clearCurrentDisplay() }
         on(.exitDraw) { $0.modeController.exitToPointer() }
@@ -83,6 +92,13 @@ final class Hotkeys: ModeSink {
         on(.toolHighlighter) { $0.modeController.select(tool: .highlighter) }
         on(.toolEraser) { $0.modeController.select(tool: .eraser) }
         on(.toolLaser) { $0.modeController.select(tool: .laser) }
+        on(.toolRectangle) { $0.modeController.select(tool: .rectangle) }
+        on(.toolEllipse) { $0.modeController.select(tool: .ellipse) }
+        on(.toolArrow) { $0.modeController.select(tool: .arrow) }
+        on(.toolLine) { $0.modeController.select(tool: .line) }
+        on(.toolTriangle) { $0.modeController.select(tool: .triangle) }
+        on(.toolStar) { $0.modeController.select(tool: .star) }
+        on(.toggleFill) { $0.environment?.toggleShapeFill() }
         on(.toolPencil) { $0.modeController.select(tool: .pencil) }
         on(.toolCalligraphy) { $0.modeController.select(tool: .calligraphy) }
         on(.toolNeon) { $0.modeController.select(tool: .neon) }

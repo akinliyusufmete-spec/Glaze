@@ -27,6 +27,7 @@ private struct MenuContent: View {
         Toggle("Show Mode HUD", isOn: Bindable(environment.preferences).showModeHUD)
         Button(menuTitle("Show or Hide Toolbar", "toggleToolbar")) { environment.toggleToolbar() }
         Button(menuTitle("Laser Pointer", "toggleLaser")) { environment.toggleLaser() }
+        Button(menuTitle(environment.whiteboardOn ? "Remove Whiteboard" : "Whiteboard", "toggleWhiteboard")) { environment.toggleWhiteboard() }
         Button(menuTitle("Notepad", "toggleNotepad")) { environment.toggleNotepad() }
         Button(menuTitle("Color Panel", "toggleColorPanel")) { environment.toggleColorPanel() }
         Button("Pick Color from Screen") { environment.pickColorFromScreen() }
